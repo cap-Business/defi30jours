@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Défi 30 jours · Nb Businesses</title>
+<meta name="claude:search" content="Application mobile de défis de 30 jours en français, avec un journal de gratitude quotidien, une série de jours consécutifs, des badges et un bouton de partage. Se présente comme un petit carnet de bord vert et jaune, utilisable hors connexion. Proche d’un habit tracker ou d’un journal de gratitude.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{--bg:#EEF3F0;--surface:#fff;--ink:#12302A;--muted:#5B7068;--accent:#E8A317;--accent-ink:#2B1D00;--line:#D3DFDA;--ok:#1F7A5C;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1C19;--surface:#172926;--ink:#E6F0EC;--muted:#93AAA1;--accent:#F2B73A;--accent-ink:#2B1D00;--line:#2A403B;--ok:#5CCB9F;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1C19;--surface:#172926;--ink:#E6F0EC;--muted:#93AAA1;--accent:#F2B73A;--accent-ink:#2B1D00;--line:#2A403B;--ok:#5CCB9F;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:20px 18px 96px}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.15}
+h1{font-size:28px;font-weight:800}
+h2{font-size:22px;font-weight:800;margin-bottom:10px}
+.sub{color:var(--muted);margin:4px 0 18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.q{font-family:"Bricolage Grotesque",sans-serif;font-weight:600;font-size:21px;line-height:1.3;margin:6px 0 0}
+.path{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:transparent;padding:0}
+.dot.on{background:var(--ok);border-color:var(--ok)}
+.dot.now{border-color:var(--accent);background:var(--accent)}
+button{font:inherit;cursor:pointer}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:17px;text-align:center}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.55}
+.btn:focus-visible,.tab:focus-visible,.dot:focus-visible,.mood:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stat{display:flex;gap:12px;margin-bottom:14px}
+.stat div{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{font:800 24px "Bricolage Grotesque",sans-serif;display:block}
+.stat span{color:var(--muted);font-size:14px}
+textarea{width:100%;min-height:110px;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical}
+.moods{display:flex;gap:8px;margin:8px 0 14px}
+.mood{flex:1;font-size:26px;padding:8px 0;border-radius:12px;border:1.5px solid var(--line);background:transparent}
+.mood.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.badge{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.badge:first-of-type{border-top:0}
+.badge i{font-style:normal;font-size:26px}
+.badge.off{opacity:.4}
+.lock{color:var(--muted);font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+.tab{flex:1;border:0;background:transparent;color:var(--muted);padding:8px 0;font-size:14px;font-weight:600;border-radius:10px}
+.tab[aria-current="page"]{color:var(--ink);background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.note{background:var(--bg);border-radius:12px;padding:12px;margin-top:12px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav aria-label="Navigation">
+<button class="tab" data-v="home">Aujourd’hui</button>
+<button class="tab" data-v="path">Progrès</button>
+<button class="tab" data-v="list">Défis</button>
+</nav>
+<script>
+var Q=["Pour quelle personne es-tu reconnaissant aujourd’hui ?","Quelle petite chose t’a fait sourire aujourd’hui ?","Qu’as-tu mangé ou bu aujourd’hui que tu as apprécié ?","Quelle qualité en toi te rend fier ?","Quel moment calme as-tu vécu aujourd’hui ?","Qui t’a aidé récemment, et comment ?","Quel endroit de ta vie quotidienne te fait du bien ?","Quelle difficulté t’a appris quelque chose ?","Quelle chose simple (eau, lumière, téléphone…) est un luxe pour toi ?","Quel message gentil as-tu reçu ou donné ?","Quelle compétence as-tu aujourd’hui que tu n’avais pas avant ?","Quel souvenir d’enfance te fait chaud au cœur ?","Qu’est-ce qui marche bien dans ta santé ?","Quel défaut du passé as-tu amélioré ?","Quelle réussite, même petite, as-tu eue cette semaine ?","Qui voudrais-tu remercier sans l’avoir encore fait ?","Quelle musique ou quelle chanson te fait du bien ?","Qu’est-ce qui t’a surpris positivement ?","Quel outil ou objet te rend la vie plus facile ?","Quelle erreur t’a fait grandir ?","Quel paysage ou quel lieu aimes-tu regarder ?","Quel conseil reçu t’a vraiment servi ?","Qu’est-ce que ta famille ou tes amis t’apportent ?","Quelle opportunité as-tu aujourd’hui ?","Quel moment de la journée préfères-tu, et pourquoi ?","Quelle chose as-tu terminée dont tu es content ?","Quelle idée t’enthousiasme en ce moment ?","Qu’est-ce que tu ne veux jamais oublier de ce mois ?","Comment as-tu changé depuis le premier jour ?","Pour quoi vas-tu dire merci à toi-même ?"];
+var MOODS=["😞","😐","🙂","😄","🤩"];
+var BADGES=[[7,"🌱","7 jours : la graine est plantée"],[14,"🌿","14 jours : la routine s’installe"],[30,"🌳","30 jours : défi terminé"]];
+var KEY="defi30_v1",mem=null,S={entries:[],streak:0,last:"",view:"home"},mood=-1,open=0;
+try{var raw=localStorage.getItem(KEY);if(raw){S=Object.assign(S,JSON.parse(raw));}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({entries:S.entries,streak:S.streak,last:S.last}))}catch(e){}}
+function pad(n){return String(n).padStart(2,"0")}
+function today(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function gap(a,b){return Math.round((new Date(b)-new Date(a))/864e5)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function streak(){return S.last&&gap(S.last,today())<=1?S.streak:0}
+function doneToday(){return S.last===today()}
+function share(n){
+  var t="J’ai terminé le jour "+n+" du défi Gratitude 30 jours avec Nb Businesses 🌱 Rejoins-moi : "+location.href;
+  if(navigator.share){navigator.share({text:t}).catch(function(){})}
+  else{window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank")}
+}
+function render(){
+  var n=S.entries.length,v=S.view,h="";
+  document.querySelectorAll(".tab").forEach(function(b){b.getAttribute("data-v")===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});
+  if(v==="home"){
+    var fin=n>=30;
+    h='<h1>Gratitude, 30 jours</h1><p class="sub">Une question par jour, une minute pour y répondre.</p>';
+    h+='<div class="stat"><div><b>'+n+'/30</b><span>jours validés</span></div><div><b>'+streak()+'</b><span>jours d’affilée</span></div></div>';
+    if(fin){h+='<div class="card"><h2>Défi terminé 🌳</h2><p>Bravo, tu as validé les 30 jours. Partage ta réussite.</p><button class="btn" id="sh">Partager mon défi</button></div>'}
+    else if(doneToday()){h+='<div class="card"><h2>Jour '+n+' validé ✅</h2><p>Reviens demain pour le jour '+(n+1)+'. Ta série continue.</p><button class="btn" id="sh">Partager mon jour '+n+'</button></div>'}
+    else{
+      h+='<div class="card"><span class="lock">Jour '+(n+1)+'</span><p class="q">'+esc(Q[n])+'</p>';
+      h+='<div class="moods" role="group" aria-label="Humeur">';
+      MOODS.forEach(function(m,i){h+='<button class="mood'+(mood===i?" sel":"")+'" data-m="'+i+'" aria-label="Humeur '+(i+1)+' sur 5">'+m+'</button>'});
+      h+='</div><textarea id="tx" placeholder="Écris ta réponse ici"></textarea><div style="height:12px"></div><button class="btn" id="ok">Valider ma journée</button><p class="lock" id="er" role="alert"></p></div>';
+    }
+  }
+  if(v==="path"){
+    h='<h1>Mon parcours</h1><p class="sub">Touche un jour validé pour relire ta réponse.</p><div class="card"><div class="path">';
+    for(var i=0;i<30;i++){h+='<button class="dot'+(i<n?" on":(i===n&&!doneToday()?" now":""))+'" data-d="'+i+'" aria-label="Jour '+(i+1)+(i<n?" validé":"")+'"></button>'}
+    h+='</div>';
+    if(open&&S.entries[open-1]){var e=S.entries[open-1];h+='<div class="note"><b>Jour '+open+' '+(MOODS[e.m]||"")+'</b><br>'+esc(Q[open-1])+'<br><br>'+esc(e.t||"(pas de texte)")+'</div>'}
+    h+='</div><div class="card"><h2>Badges</h2>';
+    BADGES.forEach(function(b){h+='<div class="badge'+(n>=b[0]?"":" off")+'"><i>'+b[1]+'</i><span>'+b[2]+'</span></div>'});
+    h+='</div>';
+  }
+  if(v==="list"){
+    h='<h1>Les défis</h1><p class="sub">Un seul défi pour commencer, d’autres arrivent.</p>';
+    h+='<div class="card"><h3>Gratitude, 30 jours</h3><p class="lock">En cours · '+n+'/30</p></div>';
+    h+='<div class="card"><h3>Habitude du matin</h3><p class="lock">Bientôt disponible</p></div>';
+    h+='<div class="card"><h3>Épargne et budget</h3><p class="lock">Bientôt disponible</p></div>';
+  }
+  document.getElementById("app").innerHTML=h;
+  var ok=document.getElementById("ok");
+  if(ok){ok.onclick=function(){
+    var tx=document.getElementById("tx").value.trim();
+    if(mood<0){document.getElementById("er").textContent="Choisis ton humeur avant de valider.";return}
+    S.streak=(S.last&&gap(S.last,today())===1)?S.streak+1:1;S.last=today();
+    S.entries.push({m:mood,t:tx,d:today()});mood=-1;save();render();
+  }}
+  var sh=document.getElementById("sh");if(sh)sh.onclick=function(){share(n)};
+  document.querySelectorAll(".mood").forEach(function(b){b.onclick=function(){var t=document.getElementById("tx").value;mood=+b.getAttribute("data-m");render();document.getElementById("tx").value=t}});
+  document.querySelectorAll(".dot").forEach(function(b){b.onclick=function(){var d=+b.getAttribute("data-d");open=d<n?d+1:0;render()}});
+}
+document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){S.view=b.getAttribute("data-v");open=0;render();window.scrollTo(0,0)}});
+render();
+</script>
+</body>
+</html>
